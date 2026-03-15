@@ -1,0 +1,98 @@
+// Global enums used across model files
+enum UserRole {
+  ADMIN
+  STAFF
+  MANAGER
+}
+
+enum Gender {
+  Male
+  Female
+  NonBinary
+  Unspecified
+}
+
+enum AgentType {
+  GeneralQA
+  AppointmentIntake
+  AfterHours
+  InsuranceVerification
+  ReferralTriage
+}
+
+enum AgentStatus {
+  Active
+  ComingSoon
+  Inactive
+}
+
+enum PatientType {
+  SelfPay
+  Insured
+}
+
+enum Status {
+  Active
+  Inactive
+}
+
+enum VisitTypeStatus {
+  Urgent
+  Deferred
+}
+
+enum AppointmentStatus {
+  PendingApproval
+  Confirmed
+  Completed
+  Cancelled
+  NoShow
+}
+
+enum Source {
+  Phone
+  GBP
+  Facebook
+  Manual
+}
+
+enum SubscriptionStatus {
+  Trial
+  Active
+  Cancelled
+  PastDue
+}
+
+enum SubscriptionPlan {
+  Founding
+  Standard
+  Enterprise
+}
+
+enum InvoiceStatus {
+  Draft
+  Open
+  Paid
+  void
+  Uncollectible
+}
+
+enum CallOutcome {
+  AppointmentBooked
+  InfoProvided
+  Transferred
+  CallbackScheduled
+  CallEnded
+}
+
+enum MessageDirection {
+  Inbound
+  Outbound
+}
+
+enum MessageStatus {
+  Sent
+  Delivered
+  Failed
+  Read
+}

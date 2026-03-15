@@ -1,0 +1,38 @@
+// Analytics
+model AgentPerformanceMetric {
+  id                     String   @id @default(uuid()) @db.Uuid
+  date                   DateTime @db.Date
+  callsHandled           Int      @map("calls_handled")
+  successRatePercent     Decimal? @map("success_rate_percent") @db.Decimal(5, 2)
+  avgDurationSeconds     Int      @map("avg_duration_seconds")
+  appointmentRatePercent Decimal? @map("appointment_rate_percent") @db.Decimal(5, 2)
+  escalationRatePercent  Decimal? @map("escalation_rate_percent") @db.Decimal(5, 2)
+  avgPatientSatisfaction Decimal? @map("avg_patient_satisfaction") @db.Decimal(3, 2)
+
+  clinicId String @map("clinic_id") @db.Uuid
+  clinic   Clinic @relation(fields: [clinicId], references: [id])
+  agentId  String @map("agent_id") @db.Uuid
+  agent    Agent  @relation(fields: [agentId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([clinicId, agentId, date])
+  @@index([clinicId])
+  @@map("agent_performance_metrics")
+}
+
+model CallReason {
+  id     String   @id @default(uuid()) @db.Uuid
+  date   DateTime
+  reason String
+  count  Int
+
+  clinicId String @map("clinic_id") @db.Uuid
+  clinic   Clinic @relation(fields: [clinicId], references: [id])
+  agentId  String @map("agent_id") @db.Uuid
+  agent    Agent  @relation(fields: [agentId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("call_reasons")
+}

@@ -1,0 +1,55 @@
+// Appointments + waitlist
+model Appointment {
+  id String @id @default(uuid()) @db.Uuid
+
+  // Todo: consider to chunk date and time into one object and parse it on read
+  appointmentDate DateTime @map("appointment_date") @db.Date
+  appointmentTime DateTime @map("appointment_time") @db.Time
+
+  durationMinutes   Int               @map("duration_minutes")
+  reasonForVisit    String            @map("reason_for_visit")
+  patientType       PatientType       @map("patient_type")
+  status            AppointmentStatus @default(PendingApproval)
+  source            Source
+  insuranceVerified Boolean           @default(false) @map("insurance_verified")
+  notes             String?           @db.Text
+
+  locationId  String    @map("location_id") @db.Uuid
+  location    Location  @relation(fields: [locationId], references: [id])
+  clinicId    String    @map("clinic_id") @db.Uuid
+  clinic      Clinic    @relation(fields: [clinicId], references: [id])
+  patientId   String    @map("patient_id") @db.Uuid
+  patient     Patient   @relation(fields: [patientId], references: [id])
+  providerId  String    @map("provider_id") @db.Uuid
+  provider    Provider  @relation(fields: [providerId], references: [id])
+  createdById String?   @map("created_by_id") @db.Uuid
+  createdBy   User?     @relation(fields: [createdById], references: [id])
+  messages    Message[]
+  calls       Call[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([clinicId])
+  @@index([patientId])
+  @@index([patientId, appointmentDate])
+  @@map("appointments")
+}
+
+// commented out for additional feature
+// model WaitlistEntry {
+//   id         String   @id @default(uuid()) @db.Uuid
+//   notifiedAt DateTime @default(now()) @map("notified_at")
+//   position   Int?
+//   notes      String?
+
+//   clinicId  String  @map("clinic_id") @db.Uuid
+//   clinic    Clinic  @relation(fields: [clinicId], references: [id])
+//   patientId String  @map("patient_id") @db.Uuid
+//   patient   Patient @relation(fields: [patientId], references: [id])
+
+//   createdAt DateTime @default(now()) @map("created_at")
+
+//   @@index([patientId])
+//   @@map("waitlist_entry")
+// }

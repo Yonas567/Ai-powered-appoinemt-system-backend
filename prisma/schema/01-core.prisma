@@ -1,0 +1,233 @@
+// Core models: Clinic, User, Agent, Patient
+model Image {
+  id        String     @id @default(uuid()) @db.Uuid
+  url       String
+  type      String
+  providers Provider[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("images")
+}
+
+model Clinic {
+  id               String  @id @default(uuid()) @db.Uuid
+  name             String
+  slug             String  @unique
+  settings         Json?   @map("settings") @db.JsonB
+  stripeCustomerId String? @unique @map("stripe_customer_id")
+  agentPhoneNumber String? @unique @map("agent_phone_number")
+
+  users                   User[]
+  patients                Patient[]
+  appointments            Appointment[]
+  calls                   Call[]
+  messages                Message[]
+  subscription            Subscription?
+  invoices                Invoice[]
+  agentPerformanceMetrics AgentPerformanceMetric[]
+  auditLogs               AuditLog[]
+  callReasons             CallReason[]
+  locations               Location[]
+  providers               Provider[]
+  visitTypes              VisitType[]
+
+  createdAt  DateTime    @default(now()) @map("created_at")
+  updatedAt  DateTime    @updatedAt @map("updated_at")
+  afterHours AfterHour[]
+
+  @@map("clinics")
+}
+
+model Location {
+  id            String  @id @default(uuid()) @db.Uuid
+  name          String
+  email         String?
+  phone         String
+  timezone      String?
+  businessHours Json?   @map("business_hours") @db.JsonB
+  address       Json?   @db.JsonB
+  isPrimary     Boolean @default(false) @map("is_primary")
+  scheduleRules Json?   @map("schedule_rules")
+  holidays      Json[]  @map("holidays")
+
+  clinicId          String             @map("clinic_id") @db.Uuid
+  clinic            Clinic             @relation(fields: [clinicId], references: [id])
+  appointments      Appointment[]
+  users             User[]
+  providerLocations ProviderLocation[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([name, clinicId])
+  @@map("locations")
+}
+
+model User {
+  id          String    @id @default(uuid()) @db.Uuid
+  email       String    @unique
+  fullName    String    @map("full_name")
+  role        UserRole
+  lastLoginAt DateTime? @map("last_login_at")
+  isActive    Boolean   @default(true) @map("is_active")
+  isVerified  Boolean   @default(false) @map("is_verified")
+
+  clinicId            String        @map("clinic_id") @db.Uuid
+  clinic              Clinic        @relation(fields: [clinicId], references: [id])
+  locations           Location[]
+  createdAppointments Appointment[]
+  messages            Message[]
+  auditLogs           AuditLog[]
+  loginTokens         LoginToken[]
+
+  createdAt  DateTime    @default(now()) @map("created_at")
+  updatedAt  DateTime    @updatedAt @map("updated_at")
+  afterHours AfterHour[]
+
+  @@map("users")
+}
+
+model Provider {
+  id        String   @id @default(uuid()) @db.Uuid
+  fullName  String   @map("full_name")
+  title     String
+  status    Status
+  gender    Gender
+  specialty String
+  bio       String?
+  languages String[]
+
+  imageId            String?             @map("image_id") @db.Uuid
+  image              Image?              @relation(fields: [imageId], references: [id])
+  clinicId           String              @map("clinic_id") @db.Uuid
+  clinic             Clinic              @relation(fields: [clinicId], references: [id])
+  appointments       Appointment[]
+  providerLocations  ProviderLocation[]
+  providerVisitTypes ProviderVisitType[]
+
+  createdAt  DateTime    @default(now()) @map("created_at")
+  updatedAt  DateTime    @updatedAt @map("updated_at")
+  afterHours AfterHour[]
+
+  @@map("providers")
+}
+
+model ProviderLocation {
+  id           String @id @default(uuid()) @db.Uuid
+  workingHours Json   @map("working_hours") @db.JsonB
+
+  providerId String   @map("provider_id") @db.Uuid
+  provider   Provider @relation(fields: [providerId], references: [id])
+  locationId String   @map("location_id") @db.Uuid
+  location   Location @relation(fields: [locationId], references: [id])
+
+  @@map("provider_locations")
+}
+
+model Agent {
+  id            String      @id @default(uuid()) @db.Uuid
+  name          String
+  icon          String?
+  agentType     AgentType   @map("agent_type")
+  status        AgentStatus @default(Active)
+  description   String?
+  retellAgentId String?     @map("retell_agent_id")
+
+  calls                   Call[]
+  agentPerformanceMetrics AgentPerformanceMetric[]
+  callReasons             CallReason[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("agents")
+}
+
+model Patient {
+  id                    String      @id @default(uuid()) @db.Uuid
+  generatedId           String      @unique @map("generated_id")
+  firstName             String      @map("first_name")
+  lastName              String      @map("last_name")
+  dateOfBirth           DateTime    @map("date_of_birth") @db.Date
+  phoneNumber           String      @map("phone_number")
+  email                 String?
+  address               Json?       @db.JsonB
+  patientType           PatientType @map("patient_type")
+  insuranceName         String?     @map("insurance_name")
+  insuranceMemberId     String?     @map("insurance_member_id")
+  insuranceGroupId      String?     @map("insurance_group_id")
+  insuranceCardFrontUrl String?     @map("insurance_card_front_url")
+  insuranceCardBackUrl  String?     @map("insurance_card_back_url")
+  insuranceVerifiedAt   DateTime?   @map("insurance_verified_at")
+  status                Status
+  totalVisits           Int         @default(0) @map("total_visits")
+  lastVisitDate         DateTime?   @map("last_visit_date") @db.Date
+
+  clinicId     String        @map("clinic_id") @db.Uuid
+  clinic       Clinic        @relation(fields: [clinicId], references: [id])
+  appointments Appointment[]
+  messages     Message[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([phoneNumber])
+  @@map("patients")
+}
+
+model VisitType {
+  id                 String          @id @default(uuid()) @db.Uuid
+  name               String
+  newPatientDuration Int             @map("new_patient_duration") // in minutes 
+  estPatientDuration Int             @map("est_patient_duration") // in minutes 
+  newPatientFee      Decimal         @map("new_patient_fee") @db.Decimal(12, 3)
+  estPatientFee      Decimal         @map("est_patient_fee") @db.Decimal(12, 3)
+  status             Status
+  urgency            VisitTypeStatus @default(Deferred)
+
+  clinicId           String              @map("clinic_id") @db.Uuid
+  clinic             Clinic              @relation(fields: [clinicId], references: [id])
+  providerVisitTypes ProviderVisitType[]
+  patientTypes       PatientType[]       @map("patient_types")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([name, clinicId])
+  @@map("visit_types")
+}
+
+model ProviderVisitType {
+  id String @id @default(uuid()) @db.Uuid
+
+  visitTypeId String    @map("visit_type_id") @db.Uuid
+  visitType   VisitType @relation(fields: [visitTypeId], references: [id])
+  providerId  String    @map("provider_type_id") @db.Uuid
+  provider    Provider  @relation(fields: [providerId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("provider_visit_types")
+}
+
+model AfterHour {
+  id        String   @id @default(uuid()) @db.Uuid
+  startTime DateTime @map("start_time")
+  duration  Int      @map("end_time") // in minutes
+  reason    String?
+
+  providerId  String   @map("provider_id") @db.Uuid
+  provider    Provider @relation(fields: [providerId], references: [id])
+  clinicId    String   @map("clinic_id") @db.Uuid
+  clinic      Clinic   @relation(fields: [clinicId], references: [id])
+  createdById String   @map("created_by_id") @db.Uuid
+  createdBy   User     @relation(fields: [createdById], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("after_hours")
+}

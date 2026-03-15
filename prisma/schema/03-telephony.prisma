@@ -1,0 +1,27 @@
+// Telephony / calls
+model Call {
+  id                        String      @id @default(uuid()) @db.Uuid
+  retellCallId              String?     @unique @map("retell_call_id")
+  callerPhoneNumber         String      @map("caller_phone_number")
+  callerName                String?     @map("caller_name")
+  durationSeconds           Int         @map("duration_seconds")
+  callDate                  DateTime    @map("call_date")
+  reasonForCall             String      @map("reason_for_call")
+  outcome                   CallOutcome
+  recordingUrl              String?     @map("recording_url")
+  transcript                String?     @db.Text
+  summary                   String?     @db.Text
+  patientSatisfactionRating Int?        @map("patient_satisfaction_rating")
+  metadata                  Json?       @db.JsonB
+
+  clinicId      String       @map("clinic_id") @db.Uuid
+  clinic        Clinic       @relation(fields: [clinicId], references: [id])
+  agentId       String       @map("agent_id") @db.Uuid
+  agent         Agent        @relation(fields: [agentId], references: [id])
+  appointmentId String?      @map("appointment_id")  @db.Uuid
+  appointment   Appointment? @relation(fields: [appointmentId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("calls")
+}

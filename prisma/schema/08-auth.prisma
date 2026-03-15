@@ -1,0 +1,13 @@
+model LoginToken {
+  id          String  @id @default(uuid()) @db.Uuid
+  generatedId String  @unique @map("generated_id")
+  token       String  @unique
+  isUsed      Boolean @default(false) @map("is_used")
+
+  userId String @map("user_id") @db.Uuid
+  user   User   @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("login_tokens")
+}
